@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JPM Media Intelligence — Agentic Financial Loopback Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0a1628;
+  --navy-mid: #111f3a;
+  --navy-light: #1a2f52;
+  --navy-border: #1e3560;
+  --gold: #c9a84c;
+  --gold-light: #e8c97a;
+  --gold-dim: rgba(201,168,76,0.12);
+  --gold-glow: rgba(201,168,76,0.06);
+  --teal: #2dd4bf;
+  --teal-dim: rgba(45,212,191,0.1);
+  --red: #f87171;
+  --red-dim: rgba(248,113,113,0.1);
+  --amber: #fbbf24;
+  --amber-dim: rgba(251,191,36,0.1);
+  --green: #4ade80;
+  --green-dim: rgba(74,222,128,0.1);
+  --text-primary: #e8edf5;
+  --text-secondary: #8fa4c4;
+  --text-muted: #4d6482;
+  --surface: rgba(255,255,255,0.03);
+  --surface-hover: rgba(255,255,255,0.055);
+  --border: rgba(255,255,255,0.07);
+  --border-bright: rgba(255,255,255,0.13);
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-sans: 'DM Sans', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--navy);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── NOISE TEXTURE ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── LAYOUT ── */
+.app { display: grid; grid-template-rows: 56px 1fr; height: 100vh; position: relative; z-index: 1; }
+
+/* ── TOPBAR ── */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  background: rgba(10,22,40,0.95);
+  border-bottom: 1px solid var(--navy-border);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.topbar-left { display: flex; align-items: center; gap: 16px; }
+.logo-mark {
+  width: 28px; height: 28px;
+  background: var(--gold);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 14px;
+  color: var(--navy);
+  font-weight: bold;
+  letter-spacing: -0.5px;
+}
+.product-name { font-size: 13px; font-weight: 500; color: var(--text-secondary); }
+.product-name strong { color: var(--text-primary); font-weight: 600; }
+.topbar-center { display: flex; align-items: center; gap: 6px; }
+.nav-pill {
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+  transition: all 0.2s;
+  background: none;
+}
+.nav-pill:hover { color: var(--text-primary); border-color: var(--border-bright); }
+.nav-pill.active { background: var(--gold-dim); color: var(--gold); border-color: rgba(201,168,76,0.25); }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.status-chip {
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+  background: rgba(74,222,128,0.08);
+  border: 1px solid rgba(74,222,128,0.2);
+  color: #4ade80;
+}
+.status-dot { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+.campaign-tag {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+/* ── MAIN ── */
+.main { display: grid; grid-template-columns: 280px 1fr 340px; overflow: hidden; height: 100%; }
+
+/* ── LEFT PANEL ── */
+.left-panel {
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 20px 0;
+  background: rgba(10,22,40,0.6);
+}
+.panel-section { padding: 0 16px 20px; }
+.panel-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 0 0 10px;
+}
+.lifecycle-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.18s;
+  margin-bottom: 2px;
+  border: 1px solid transparent;
+}
+.lifecycle-step:hover { background: var(--surface-hover); }
+.lifecycle-step.active {
+  background: var(--gold-dim);
+  border-color: rgba(201,168,76,0.2);
+}
+.lifecycle-step.done .step-num { background: rgba(74,222,128,0.15); color: #4ade80; border-color: rgba(74,222,128,0.3); }
+.lifecycle-step.alert .step-num { background: rgba(248,113,113,0.15); color: #f87171; border-color: rgba(248,113,113,0.3); animation: step-alert 1.5s infinite; }
+@keyframes step-alert { 0%,100%{opacity:1} 50%{opacity:0.6} }
+.step-num {
+  width: 22px; height: 22px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 600; flex-shrink: 0;
+  background: var(--surface);
+  border: 1px solid var(--border-bright);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  margin-top: 1px;
+}
+.lifecycle-step.active .step-num { background: var(--gold-dim); color: var(--gold); border-color: rgba(201,168,76,0.4); }
+.step-info {}
+.step-name { font-size: 12px; font-weight: 500; color: var(--text-primary); }
+.lifecycle-step.active .step-name { color: var(--gold-light); }
+.step-desc { font-size: 11px; color: var(--text-muted); }
+
+.metric-cards { display: flex; flex-direction: column; gap: 8px; }
+.metric-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.metric-card.alert-card { border-color: rgba(248,113,113,0.25); background: rgba(248,113,113,0.05); }
+.metric-card.warn-card { border-color: rgba(251,191,36,0.25); background: rgba(251,191,36,0.05); }
+.metric-card.good-card { border-color: rgba(74,222,128,0.2); background: rgba(74,222,128,0.04); }
+.metric-label { font-size: 10px; color: var(--text-muted); margin-bottom: 3px; }
+.metric-value { font-size: 18px; font-weight: 600; font-family: var(--font-mono); color: var(--text-primary); }
+.metric-delta {
+  font-size: 10px; margin-top: 2px;
+  display: flex; align-items: center; gap: 3px;
+}
+.delta-up { color: var(--green); }
+.delta-down { color: var(--red); }
+.delta-warn { color: var(--amber); }
+.sparkbar { display: flex; align-items: flex-end; gap: 2px; height: 20px; margin-top: 6px; }
+.bar { flex: 1; border-radius: 2px 2px 0 0; background: var(--border-bright); transition: height 0.3s; }
+.bar.active-bar { background: var(--gold); }
+.bar.alert-bar { background: var(--red); }
+
+/* ── CENTER ── */
+.center-panel { overflow-y: auto; }
+.center-inner { padding: 24px; max-width: 900px; }
+.section-header {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin-bottom: 20px;
+}
+.section-title { font-family: var(--font-serif); font-size: 22px; color: var(--text-primary); }
+.section-title em { font-style: italic; color: var(--gold-light); }
+.section-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+.badge-alert { background: rgba(248,113,113,0.12); color: var(--red); border: 1px solid rgba(248,113,113,0.25); }
+.badge-warn { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(251,191,36,0.25); }
+.badge-ok { background: var(--green-dim); color: var(--green); border: 1px solid rgba(74,222,128,0.2); }
+.badge-blue { background: var(--teal-dim); color: var(--teal); border: 1px solid rgba(45,212,191,0.2); }
+
+/* content panels */
+.view { display: none; }
+.view.active { display: block; }
+
+/* ── ALERT BANNER ── */
+.alert-banner {
+  background: linear-gradient(135deg, rgba(248,113,113,0.08), rgba(248,113,113,0.04));
+  border: 1px solid rgba(248,113,113,0.3);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.alert-icon { font-size: 18px; flex-shrink: 0; margin-top: 2px; }
+.alert-title { font-size: 13px; font-weight: 600; color: var(--red); margin-bottom: 3px; }
+.alert-body { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+.alert-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.btn {
+  padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: 500;
+  cursor: pointer; border: 1px solid; transition: all 0.18s; font-family: var(--font-sans);
+}
+.btn-primary { background: var(--gold); color: var(--navy); border-color: var(--gold); }
+.btn-primary:hover { background: var(--gold-light); }
+.btn-ghost { background: transparent; color: var(--text-secondary); border-color: var(--border-bright); }
+.btn-ghost:hover { background: var(--surface-hover); color: var(--text-primary); }
+.btn-danger { background: rgba(248,113,113,0.1); color: var(--red); border-color: rgba(248,113,113,0.3); }
+.btn-danger:hover { background: rgba(248,113,113,0.18); }
+
+/* ── BUDGET TABLE ── */
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-muted); padding: 8px 12px; border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+.data-table td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 12px; }
+.data-table tr:hover td { background: var(--surface-hover); }
+.data-table tr.flagged td { background: rgba(248,113,113,0.04); }
+.data-table tr.selected td { background: var(--gold-glow); }
+.num { font-family: var(--font-mono); font-size: 12px; }
+.over { color: var(--red); font-weight: 600; }
+.under { color: var(--teal); }
+.on-track { color: var(--green); }
+.progress-bar-wrap { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; min-width: 60px; }
+.progress-bar { height: 100%; border-radius: 2px; transition: width 0.5s; }
+.pb-green { background: var(--green); }
+.pb-amber { background: var(--amber); }
+.pb-red { background: var(--red); }
+.pb-teal { background: var(--teal); }
+
+/* ── PLAN GRID ── */
+.channel-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
+.channel-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.channel-card:hover { border-color: var(--border-bright); background: var(--surface-hover); }
+.channel-card.flagged { border-color: rgba(248,113,113,0.3); background: rgba(248,113,113,0.04); }
+.channel-card.adjusted { border-color: rgba(74,222,128,0.25); background: rgba(74,222,128,0.04); }
+.channel-name { font-size: 13px; font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between; }
+.channel-meta { font-size: 11px; color: var(--text-muted); margin-bottom: 10px; }
+.channel-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.ch-stat-label { font-size: 10px; color: var(--text-muted); }
+.ch-stat-value { font-size: 13px; font-weight: 600; font-family: var(--font-mono); }
+
+/* ── RECOMMENDATION CARDS ── */
+.rec-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 12px;
+  transition: all 0.2s;
+}
+.rec-card:hover { border-color: var(--border-bright); }
+.rec-card.priority-high { border-left: 3px solid var(--red); }
+.rec-card.priority-med { border-left: 3px solid var(--amber); }
+.rec-card.priority-low { border-left: 3px solid var(--teal); }
+.rec-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.rec-title { font-size: 13px; font-weight: 600; }
+.rec-body { font-size: 12px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 12px; }
+.rec-impact {
+  display: flex; gap: 16px; margin-bottom: 12px;
+  font-size: 11px;
+}
+.impact-item { display: flex; flex-direction: column; gap: 2px; }
+.impact-label { color: var(--text-muted); }
+.impact-value { font-family: var(--font-mono); font-weight: 600; }
+.rec-actions { display: flex; gap: 8px; }
+
+/* ── REALLOCATION FLOW ── */
+.realloc-viz {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.realloc-title { font-size: 13px; font-weight: 600; margin-bottom: 16px; color: var(--text-secondary); }
+.flow-grid { display: grid; grid-template-columns: 1fr 40px 1fr; gap: 12px; align-items: center; }
+.flow-from, .flow-to {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+}
+.flow-from { border-color: rgba(248,113,113,0.25); }
+.flow-to { border-color: rgba(74,222,128,0.2); }
+.flow-channel { font-size: 11px; font-weight: 600; margin-bottom: 4px; }
+.flow-amount { font-size: 20px; font-weight: 700; font-family: var(--font-mono); }
+.flow-delta { font-size: 11px; margin-top: 2px; }
+.flow-arrow { text-align: center; font-size: 20px; color: var(--gold); }
+
+/* ── RIGHT PANEL — AGENT ── */
+.right-panel {
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  background: rgba(10,22,40,0.7);
+}
+.agent-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+}
+.agent-avatar {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, #0a1628, #1a2f52);
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+.agent-name { font-size: 13px; font-weight: 600; }
+.agent-role { font-size: 11px; color: var(--text-muted); }
+.agent-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.msg { display: flex; gap: 8px; align-items: flex-start; }
+.msg-agent { flex-direction: row; }
+.msg-user { flex-direction: row-reverse; }
+.msg-bubble {
+  max-width: 85%;
+  padding: 10px 13px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.msg-agent .msg-bubble {
+  background: var(--navy-mid);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  border-radius: 2px 10px 10px 10px;
+}
+.msg-user .msg-bubble {
+  background: var(--gold-dim);
+  border: 1px solid rgba(201,168,76,0.2);
+  color: var(--text-primary);
+  border-radius: 10px 2px 10px 10px;
+}
+.msg-icon { width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; margin-top: 2px; }
+.msg-agent .msg-icon { background: var(--navy-light); border: 1px solid var(--navy-border); }
+.msg-user .msg-icon { background: var(--gold-dim); border: 1px solid rgba(201,168,76,0.2); }
+.msg-typing { display: flex; gap: 4px; align-items: center; padding: 4px 0; }
+.typing-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-muted); animation: typing 1.2s infinite; }
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typing { 0%,100%{opacity:0.3;transform:translateY(0)} 50%{opacity:1;transform:translateY(-3px)} }
+.insight-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 8px; border-radius: 4px;
+  font-size: 11px; font-weight: 500; font-family: var(--font-mono);
+  margin: 2px 0;
+}
+.chip-red { background: rgba(248,113,113,0.12); color: var(--red); }
+.chip-amber { background: var(--amber-dim); color: var(--amber); }
+.chip-green { background: var(--green-dim); color: var(--green); }
+.chip-teal { background: var(--teal-dim); color: var(--teal); }
+.chip-gold { background: var(--gold-dim); color: var(--gold); }
+.action-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.action-chip {
+  padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 500;
+  background: var(--navy-light); border: 1px solid var(--navy-border);
+  color: var(--text-secondary); cursor: pointer; transition: all 0.18s;
+}
+.action-chip:hover { color: var(--gold); border-color: rgba(201,168,76,0.3); background: var(--gold-dim); }
+.agent-input-area {
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+}
+.agent-input-wrap { display: flex; gap: 8px; align-items: flex-end; }
+.agent-input {
+  flex: 1;
+  background: var(--navy-light);
+  border: 1px solid var(--navy-border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  resize: none;
+  outline: none;
+  line-height: 1.5;
+  min-height: 36px;
+  max-height: 100px;
+}
+.agent-input::placeholder { color: var(--text-muted); }
+.agent-input:focus { border-color: rgba(201,168,76,0.4); }
+.send-btn {
+  width: 36px; height: 36px;
+  background: var(--gold);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+  transition: all 0.18s;
+  color: var(--navy);
+}
+.send-btn:hover { background: var(--gold-light); transform: scale(1.05); }
+
+/* ── LOOP VISUALIZATION ── */
+.loop-diagram {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  text-align: center;
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.loop-title { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 20px; }
+.loop-nodes { display: flex; align-items: center; justify-content: center; gap: 0; flex-wrap: nowrap; }
+.loop-node {
+  flex: 1;
+  text-align: center;
+  padding: 10px 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+.loop-node:hover .node-circle { border-color: var(--gold); }
+.node-circle {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: 2px solid var(--border-bright);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  margin: 0 auto 6px;
+  background: var(--surface);
+  transition: all 0.2s;
+}
+.loop-node.active .node-circle { border-color: var(--gold); background: var(--gold-dim); box-shadow: 0 0 12px rgba(201,168,76,0.15); }
+.loop-node.alert-node .node-circle { border-color: var(--red); background: rgba(248,113,113,0.1); animation: node-pulse 1.5s infinite; }
+@keyframes node-pulse { 0%,100%{box-shadow:0 0 0 0 rgba(248,113,113,0.3)} 50%{box-shadow:0 0 0 6px rgba(248,113,113,0)} }
+.node-label { font-size: 9px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); }
+.loop-node.active .node-label { color: var(--gold); }
+.loop-arrow { color: var(--border-bright); font-size: 14px; flex-shrink: 0; margin: 0 -4px; margin-top: -20px; }
+
+/* ── TABS ── */
+.tabs { display: flex; gap: 2px; margin-bottom: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 3px; }
+.tab { flex: 1; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 500; text-align: center; cursor: pointer; color: var(--text-muted); border: 1px solid transparent; transition: all 0.18s; }
+.tab.active { background: var(--gold-dim); color: var(--gold); border-color: rgba(201,168,76,0.2); }
+
+/* ── DIVIDER ── */
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+.section-label { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+
+/* ── POWERED BY ── */
+.powered-bar {
+  padding: 10px 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.vendor-chips { display: flex; gap: 6px; }
+.vendor-chip {
+  padding: 2px 8px; border-radius: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+/* ── ANIMATIONS ── */
+.fade-in { animation: fadeIn 0.4s ease forwards; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+.slide-in { animation: slideIn 0.3s ease forwards; }
+@keyframes slideIn { from{opacity:0;transform:translateX(-8px)} to{opacity:1;transform:translateX(0)} }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--navy-border); border-radius: 2px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ── TOPBAR ── -->
+<header class="topbar">
+  <div class="topbar-left">
+    <div class="logo-mark">J</div>
+    <div>
+      <div class="product-name"><strong>Media Intelligence</strong> — Agentic Loopback</div>
+    </div>
+  </div>
+  <div class="topbar-center">
+    <button class="nav-pill active" onclick="setView('overview')">Overview</button>
+    <button class="nav-pill" onclick="setView('budget')">Budget & Spend</button>
+    <button class="nav-pill" onclick="setView('realloc')">Reallocation</button>
+    <button class="nav-pill" onclick="setView('planning')">Media Plan</button>
+  </div>
+  <div class="topbar-right">
+    <span class="campaign-tag">Q2 2026 · UHNW Americas</span>
+    <div class="status-chip"><div class="status-dot"></div>Agentic monitoring</div>
+  </div>
+</header>
+
+<div class="main">
+
+<!-- ── LEFT PANEL ── -->
+<aside class="left-panel">
+  <div class="panel-section">
+    <div class="panel-label">Campaign Lifecycle</div>
+    <div class="lifecycle-step done" onclick="setLifecycle(0)">
+      <div class="step-num">✓</div>
+      <div class="step-info">
+        <div class="step-name">Strategy & Segmentation</div>
+        <div class="step-desc">UHNW audience defined</div>
+      </div>
+    </div>
+    <div class="lifecycle-step done" onclick="setLifecycle(1)">
+      <div class="step-num">✓</div>
+      <div class="step-info">
+        <div class="step-name">Media Plan</div>
+        <div class="step-desc">$4.2M Q2 plan approved</div>
+      </div>
+    </div>
+    <div class="lifecycle-step done" onclick="setLifecycle(2)">
+      <div class="step-num">✓</div>
+      <div class="step-info">
+        <div class="step-name">RFP & Buying</div>
+        <div class="step-desc">14 publishers confirmed</div>
+      </div>
+    </div>
+    <div class="lifecycle-step done" onclick="setLifecycle(3)">
+      <div class="step-num">✓</div>
+      <div class="step-info">
+        <div class="step-name">Ad Trafficking (UC2)</div>
+        <div class="step-desc">Naming conventions enforced</div>
+      </div>
+    </div>
+    <div class="lifecycle-step active" onclick="setLifecycle(4)">
+      <div class="step-num">5</div>
+      <div class="step-info">
+        <div class="step-name">Live Monitoring</div>
+        <div class="step-desc">Week 6 of 12</div>
+      </div>
+    </div>
+    <div class="lifecycle-step alert" onclick="setLifecycle(5)">
+      <div class="step-num">!</div>
+      <div class="step-info">
+        <div class="step-name">Budget QA (UC9)</div>
+        <div class="step-desc">3 anomalies detected</div>
+      </div>
+    </div>
+    <div class="lifecycle-step alert" onclick="setLifecycle(6)">
+      <div class="step-num">!</div>
+      <div class="step-info">
+        <div class="step-name">Reallocation</div>
+        <div class="step-desc">Agent recommendation ready</div>
+      </div>
+    </div>
+    <div class="lifecycle-step" onclick="setLifecycle(7)">
+      <div class="step-num">8</div>
+      <div class="step-info">
+        <div class="step-name">Finance Reconciliation</div>
+        <div class="step-desc">Invoice matching pending</div>
+      </div>
+    </div>
+    <div class="lifecycle-step" onclick="setLifecycle(8)">
+      <div class="step-num">9</div>
+      <div class="step-info">
+        <div class="step-name">QBR Reporting</div>
+        <div class="step-desc">Scheduled wk. 12</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel-section">
+    <div class="panel-label">Live KPIs — Week 6</div>
+    <div class="metric-cards">
+      <div class="metric-card warn-card">
+        <div class="metric-label">Total Spend vs Plan</div>
+        <div class="metric-value">$2.41M</div>
+        <div class="metric-delta delta-down">↑ 14.7% over pace</div>
+        <div class="sparkbar">
+          <div class="bar" style="height:40%"></div>
+          <div class="bar" style="height:55%"></div>
+          <div class="bar" style="height:48%"></div>
+          <div class="bar" style="height:62%"></div>
+          <div class="bar" style="height:70%"></div>
+          <div class="bar active-bar" style="height:85%"></div>
+        </div>
+      </div>
+      <div class="metric-card alert-card">
+        <div class="metric-label">Display CPM</div>
+        <div class="metric-value">$47.20</div>
+        <div class="metric-delta delta-down">↑ $8.40 above benchmark</div>
+        <div class="sparkbar">
+          <div class="bar" style="height:50%"></div>
+          <div class="bar" style="height:52%"></div>
+          <div class="bar" style="height:58%"></div>
+          <div class="bar" style="height:65%"></div>
+          <div class="bar" style="height:72%"></div>
+          <div class="bar alert-bar" style="height:90%"></div>
+        </div>
+      </div>
+      <div class="metric-card good-card">
+        <div class="metric-label">Paid Search CTR</div>
+        <div class="metric-value">3.8%</div>
+        <div class="metric-delta delta-up">↑ +0.6% vs benchmark</div>
+        <div class="sparkbar">
+          <div class="bar" style="height:55%"></div>
+          <div class="bar" style="height:60%"></div>
+          <div class="bar" style="height:58%"></div>
+          <div class="bar" style="height:70%"></div>
+          <div class="bar" style="height:75%"></div>
+          <div class="bar active-bar" style="height:80%"></div>
+        </div>
+      </div>
+      <div class="metric-card alert-card">
+        <div class="metric-label">AMOC Variance</div>
+        <div class="metric-value">−$186K</div>
+        <div class="metric-delta delta-down">AMOC funding shortfall</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ── CENTER ── -->
+<main class="center-panel">
+<div class="center-inner">
+
+<!-- OVERVIEW VIEW -->
+<div id="view-overview" class="view active">
+  <div class="section-header">
+    <div>
+      <div class="section-title">Campaign <em>Intelligence</em> Dashboard</div>
+      <div class="section-sub">Q2 2026 · Ultra High Net Worth Americas · Powered by Mediaocean Prisma</div>
+    </div>
+    <span class="badge badge-alert">⚠ 3 anomalies</span>
+  </div>
+
+  <!-- ALERT BANNERS -->
+  <div class="alert-banner">
+    <div class="alert-icon">🔴</div>
+    <div style="flex:1">
+      <div class="alert-title">Display CPM overspend detected — $186K at risk</div>
+      <div class="alert-body">Premium display placements across WSJ.com and Bloomberg are delivering at $47.20 CPM vs. the planned $38.80 benchmark. At current pace, display will exhaust its Q2 budget 3.2 weeks early. Paid search is underdelivering by $94K relative to plan — a natural reallocation opportunity exists.</div>
+      <div class="alert-actions">
+        <button class="btn btn-primary" onclick="setView('realloc');document.querySelector('.nav-pill:nth-child(3)').click()">View reallocation →</button>
+        <button class="btn btn-ghost" onclick="sendAgentMsg('Why is display CPM elevated?')">Ask agent</button>
+        <button class="btn btn-ghost" onclick="setView('budget');document.querySelector('.nav-pill:nth-child(2)').click()">See budget detail</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOOP DIAGRAM -->
+  <div class="loop-diagram">
+    <div class="loop-title">Agentic Financial Loopback — Live Cycle</div>
+    <div class="loop-nodes">
+      <div class="loop-node done" onclick="setView('planning');document.querySelector('.nav-pill:nth-child(4)').click()">
+        <div class="node-circle">📋</div>
+        <div class="node-label">Media Plan</div>
+      </div>
+      <div class="loop-arrow">→</div>
+      <div class="loop-node done">
+        <div class="node-circle">🚦</div>
+        <div class="node-label">Trafficking</div>
+      </div>
+      <div class="loop-arrow">→</div>
+      <div class="loop-node active">
+        <div class="node-circle">📡</div>
+        <div class="node-label">Live Monitor</div>
+      </div>
+      <div class="loop-arrow">→</div>
+      <div class="loop-node alert-node" onclick="setView('budget');document.querySelector('.nav-pill:nth-child(2)').click()">
+        <div class="node-circle">⚠️</div>
+        <div class="node-label">Budget QA</div>
+      </div>
+      <div class="loop-arrow">→</div>
+      <div class="loop-node alert-node" onclick="setView('realloc');document.querySelector('.nav-pill:nth-child(3)').click()">
+        <div class="node-circle">🔄</div>
+        <div class="node-label">Realloc</div>
+      </div>
+      <div class="loop-arrow">→</div>
+      <div class="loop-node">
+        <div class="node-circle">💰</div>
+        <div class="node-label">Reconcile</div>
+      </div>
+      <div class="loop-arrow">↩</div>
+      <div class="loop-node">
+        <div class="node-circle">📊</div>
+        <div class="node-label">QBR</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHANNEL GRID -->
+  <div class="section-label">Channel Performance vs Plan</div>
+  <div class="channel-grid">
+    <div class="channel-card flagged" onclick="setView('realloc');document.querySelector('.nav-pill:nth-child(3)').click()">
+      <div class="channel-name">
+        Premium Display
+        <span class="badge badge-alert">Over</span>
+      </div>
+      <div class="channel-meta">WSJ · Bloomberg · FT · Barron's</div>
+      <div class="channel-stats">
+        <div>
+          <div class="ch-stat-label">Budget</div>
+          <div class="ch-stat-value" style="color:var(--red)">+14.7%</div>
+        </div>
+        <div>
+          <div class="ch-stat-label">CPM</div>
+          <div class="ch-stat-value" style="color:var(--red)">$47.20</div>
+        </div>
+        <div>
+          <div class="ch-stat-label">CTR</div>
+          <div class="ch-stat-value" style="color:var(--amber)">0.8%</div>
+        </div>
+      </div>
+      <div style="margin-top:10px">
+        <div class="progress-bar-wrap"><div class="progress-bar pb-red" style="width:87%"></div></div>
+        <div style="font-size:10px;color:var(--text-muted);margin-top:3px">$1.24M of $1.06M planned</div>
+      </div>
+    </div>
+    <div class="channel-card" style="border-color:rgba(45,212,191,0.2);background:rgba(45,212,191,0.03)">
+      <div class="channel-name">
+        Paid Search
+        <span class="badge badge-ok">Under</span>
+      </div>
+      <div class="channel-meta">Google · Bing · Finance verticals</div>
+      <div class="channel-stats">
+        <div>
+          <div class="ch-stat-label">Budget</div>
+          <div class="ch-stat-value" style="color:var(--teal)">−8.4%</div>
+        </div>
+        <div>
+          <div class="ch-stat-label">CTR</div>
+          <div class="ch-stat-value" style="color:var(--green)">3.8%</div>
+        </div>
+        <div>
+          <div class="ch-stat-label">CPC</div>
+          <div class="ch-stat-value" style="color:var(--green)">$3.20</div>
+        </div>
+      </div>
+      <div style="margin-top:10px">
+        <div class="progress-bar-wrap"><div class="progress-bar pb-teal" style="width:42%"></div></div>
+        <div style="font-size:10px;color:var(--text-muted);margin-top:3px">$546K of $650K planned</div>
+      </div>
+    </div>
+    <div class="channel-card">
+      <div class="channel-name">
+        Social (LinkedIn)
+        <span class="badge badge-blue">On track</span>
+      </div>
+      <div class="channel-meta">Executive targeting · C-suite</div>
+      <div class="channel-stats">
+        <div>
+          <div class="ch-stat-label">Budget</div>
+          <div class="ch-stat-value" style="color:var(--teal)">+2.1%</div>
+        </div>
+        <div>
+          <div class="ch-stat-label">CPL</div>
+          <div class="ch-stat-value">$48.20</div>
+        </div>
+        <div>
+          <div class="ch-stat-label">Eng.</div>
+          <div class="ch-stat-value" style="color:var(--green)">4.2%</div>
+        </div>
+      </div>
+      <div style="margin-top:10px">
+        <div class="progress-bar-wrap"><div class="progress-bar pb-amber" style="width:51%"></div></div>
+        <div style="font-size:10px;color:var(--text-muted);margin-top:3px">$480K of $470K planned</div>
+      </div>
+    </div>
+    <div class="channel-card">
+      <div class="channel-name">
+        CTV / OLV
+        <span class="badge badge-blue">On track</span>
+      </div>
+      <div class="channel-meta">Hulu · ESPN · Bloomberg TV</div>
+      <div class="channel-stats">
+        <div>
+          <div class="ch-stat-label">Budget</div>
+          <div class="ch-stat-value">−1.8%</div>
+        </div>
+        <div>
+          <div class="ch-stat-label">VCR</div>
+          <div class="ch-stat-value" style="color:var(--green)">82%</div>
+        </div>
+        <div>
+          <div class="ch-stat-label">CPCV</div>
+          <div class="ch-stat-value">$0.18</div>
+        </div>
+      </div>
+      <div style="margin-top:10px">
+        <div class="progress-bar-wrap"><div class="progress-bar pb-green" style="width:49%"></div></div>
+        <div style="font-size:10px;color:var(--text-muted);margin-top:3px">$372K of $380K planned</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BUDGET VIEW -->
+<div id="view-budget" class="view">
+  <div class="section-header">
+    <div>
+      <div class="section-title">Budget & <em>Spend Intelligence</em></div>
+      <div class="section-sub">UC9 · Planned vs. actual · AMOC + Chase + Profitability</div>
+    </div>
+    <span class="badge badge-alert">⚠ 3 flags</span>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab(this,'tab-budget','budget')">Channel Breakdown</div>
+    <div class="tab" onclick="switchTab(this,'tab-amoc','budget')">AMOC Tracker</div>
+    <div class="tab" onclick="switchTab(this,'tab-invoice','budget')">Invoice Reconciliation</div>
+  </div>
+
+  <div id="tab-budget">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Channel</th>
+          <th>Planned</th>
+          <th>Actual (wk 6)</th>
+          <th>Variance</th>
+          <th>Pacing</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="flagged">
+          <td><strong>Premium Display</strong></td>
+          <td class="num">$1,060,000</td>
+          <td class="num over">$1,242,800</td>
+          <td class="num over">+$182,800</td>
+          <td><div class="progress-bar-wrap"><div class="progress-bar pb-red" style="width:87%"></div></div></td>
+          <td><span class="badge badge-alert">Overpace</span></td>
+        </tr>
+        <tr class="flagged">
+          <td><strong>Programmatic</strong></td>
+          <td class="num">$840,000</td>
+          <td class="num over">$896,100</td>
+          <td class="num over">+$56,100</td>
+          <td><div class="progress-bar-wrap"><div class="progress-bar pb-amber" style="width:75%"></div></div></td>
+          <td><span class="badge badge-warn">Watch</span></td>
+        </tr>
+        <tr>
+          <td><strong>Paid Search</strong></td>
+          <td class="num">$650,000</td>
+          <td class="num under">$556,400</td>
+          <td class="num under">−$93,600</td>
+          <td><div class="progress-bar-wrap"><div class="progress-bar pb-teal" style="width:42%"></div></div></td>
+          <td><span class="badge badge-ok">Under</span></td>
+        </tr>
+        <tr>
+          <td><strong>LinkedIn Social</strong></td>
+          <td class="num">$470,000</td>
+          <td class="num">$480,300</td>
+          <td class="num" style="color:var(--amber)">+$10,300</td>
+          <td><div class="progress-bar-wrap"><div class="progress-bar pb-amber" style="width:51%"></div></div></td>
+          <td><span class="badge badge-blue">On track</span></td>
+        </tr>
+        <tr>
+          <td><strong>CTV / OLV</strong></td>
+          <td class="num">$380,000</td>
+          <td class="num on-track">$372,100</td>
+          <td class="num under">−$7,900</td>
+          <td><div class="progress-bar-wrap"><div class="progress-bar pb-green" style="width:49%"></div></div></td>
+          <td><span class="badge badge-blue">On track</span></td>
+        </tr>
+        <tr>
+          <td><strong>SEO / Content</strong></td>
+          <td class="num">$200,000</td>
+          <td class="num">$196,200</td>
+          <td class="num under">−$3,800</td>
+          <td><div class="progress-bar-wrap"><div class="progress-bar pb-green" style="width:49%"></div></div></td>
+          <td><span class="badge badge-ok">On track</span></td>
+        </tr>
+        <tr style="border-top:1px solid var(--border-bright)">
+          <td><strong>TOTAL</strong></td>
+          <td class="num"><strong>$3,600,000</strong></td>
+          <td class="num over"><strong>$3,743,900</strong></td>
+          <td class="num over"><strong>+$143,900</strong></td>
+          <td><div class="progress-bar-wrap"><div class="progress-bar pb-amber" style="width:62%"></div></div></td>
+          <td><span class="badge badge-warn">+4.0% over</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="margin-top:16px;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:8px;font-size:12px;color:var(--text-secondary)">
+      <strong style="color:var(--amber)">⚠ Agent insight:</strong> At current pace, the Q2 budget will be exhausted by week 10.2 (2.8 weeks early). The display CPM inflation of 21.6% is the primary driver. Paid search is underdelivering despite strong CTR — capacity exists to absorb reallocated funds efficiently. <a href="#" style="color:var(--gold);text-decoration:none" onclick="setView('realloc');document.querySelector('.nav-pill:nth-child(3)').click();return false;">See agent reallocation plan →</a>
+    </div>
+  </div>
+
+  <div id="tab-amoc" style="display:none">
+    <div class="section-label">AMOC Funding Tracker — Q2 2026</div>
+    <table class="data-table">
+      <thead>
+        <tr><th>AMOC ID</th><th>Description</th><th>Allocated</th><th>Spent</th><th>Variance</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr class="flagged">
+          <td class="num">AMOC-2641</td>
+          <td>UHNW Display — Tier 1 Pubs</td>
+          <td class="num">$820,000</td>
+          <td class="num over">$962,100</td>
+          <td class="num over">−$142,100</td>
+          <td><span class="badge badge-alert">Deficit</span></td>
+        </tr>
+        <tr>
+          <td class="num">AMOC-2642</td>
+          <td>Paid Search — Brand & Generic</td>
+          <td class="num">$480,000</td>
+          <td class="num under">$412,300</td>
+          <td class="num under">+$67,700</td>
+          <td><span class="badge badge-ok">Surplus</span></td>
+        </tr>
+        <tr class="flagged">
+          <td class="num">AMOC-2643</td>
+          <td>Programmatic — Prospecting</td>
+          <td class="num">$640,000</td>
+          <td class="num">$683,900</td>
+          <td class="num over">−$43,900</td>
+          <td><span class="badge badge-warn">Watch</span></td>
+        </tr>
+        <tr>
+          <td class="num">AMOC-2644</td>
+          <td>LinkedIn — C-Suite Targeting</td>
+          <td class="num">$380,000</td>
+          <td class="num">$376,200</td>
+          <td class="num under">+$3,800</td>
+          <td><span class="badge badge-blue">On track</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div id="tab-invoice" style="display:none">
+    <div class="section-label">Invoice Reconciliation — Dentsu / Trade Desk</div>
+    <table class="data-table">
+      <thead>
+        <tr><th>Invoice</th><th>Vendor</th><th>Period</th><th>Billed</th><th>Actualized</th><th>Match</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="num">INV-40291</td><td>Dentsu (pre-bill)</td><td>Apr 2026</td>
+          <td class="num">$412,000</td><td class="num">$398,200</td>
+          <td><span class="badge badge-warn">Pending</span></td>
+        </tr>
+        <tr>
+          <td class="num">INV-40188</td><td>The Trade Desk</td><td>Apr 2026</td>
+          <td class="num">$284,100</td><td class="num">$284,100</td>
+          <td><span class="badge badge-ok">✓ Matched</span></td>
+        </tr>
+        <tr>
+          <td class="num">INV-40117</td><td>Google (Search)</td><td>Apr 2026</td>
+          <td class="num">$138,400</td><td class="num">$144,200</td>
+          <td><span class="badge badge-alert">⚠ Discrepancy</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="margin-top:12px;font-size:12px;color:var(--text-muted);padding:10px;background:var(--surface);border:1px solid var(--border);border-radius:8px">
+      Invoice reconciliation not yet in production. Google discrepancy of $5,800 flagged for manual review. Dentsu pre-bill actualization pending end-of-month close.
+    </div>
+  </div>
+</div>
+
+<!-- REALLOCATION VIEW -->
+<div id="view-realloc" class="view">
+  <div class="section-header">
+    <div>
+      <div class="section-title">Agent <em>Reallocation</em> Recommendations</div>
+      <div class="section-sub">AI-generated · Requires human approval before execution · Mediaocean Prisma integration</div>
+    </div>
+    <span class="badge badge-warn">Pending approval</span>
+  </div>
+
+  <div class="realloc-viz">
+    <div class="realloc-title">Proposed reallocation — $186,000</div>
+    <div class="flow-grid">
+      <div class="flow-from">
+        <div class="flow-channel" style="color:var(--red)">Premium Display ↓</div>
+        <div class="flow-amount" style="color:var(--red)">−$126K</div>
+        <div class="flow-delta" style="color:var(--text-muted)">WSJ · Bloomberg (CPM caps)</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-to">
+        <div class="flow-channel" style="color:var(--green)">Paid Search ↑</div>
+        <div class="flow-amount" style="color:var(--green)">+$94K</div>
+        <div class="flow-delta" style="color:var(--text-muted)">Finance keywords (CTR 3.8%)</div>
+      </div>
+    </div>
+    <div style="margin-top:12px">
+      <div class="flow-grid">
+        <div class="flow-from">
+          <div class="flow-channel" style="color:var(--amber)">Programmatic ↓</div>
+          <div class="flow-amount" style="color:var(--amber)">−$60K</div>
+          <div class="flow-delta" style="color:var(--text-muted)">Reduce prospecting floor</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-to">
+          <div class="flow-channel" style="color:var(--teal)">CTV / OLV ↑</div>
+          <div class="flow-amount" style="color:var(--teal)">+$60K</div>
+          <div class="flow-delta" style="color:var(--text-muted)">ESPN Finance (VCR 82%)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECOMMENDATION CARDS -->
+  <div class="section-label">Agent recommendations</div>
+
+  <div class="rec-card priority-high">
+    <div class="rec-header">
+      <div class="rec-title">🔴 Cap display CPM at $40.00 across Tier 1 publishers</div>
+      <span class="badge badge-alert">High priority</span>
+    </div>
+    <div class="rec-body">
+      WSJ and Bloomberg placements are delivering at $47.20 CPM vs. the $38.80 planned benchmark — a 21.6% inflation driven by Q2 competition from financial services advertisers. Implementing a $40.00 hard CPM cap within Prisma will reduce delivery velocity and prevent further overrun. The agent estimates 87% of current impression volume is preserved at the new cap.
+    </div>
+    <div class="rec-impact">
+      <div class="impact-item"><div class="impact-label">Budget saved</div><div class="impact-value" style="color:var(--green)">+$126K</div></div>
+      <div class="impact-item"><div class="impact-label">Impression loss</div><div class="impact-value" style="color:var(--amber)">−13%</div></div>
+      <div class="impact-item"><div class="impact-label">Confidence</div><div class="impact-value">91%</div></div>
+    </div>
+    <div class="rec-actions">
+      <button class="btn btn-primary" onclick="approveRec(this,'cap-display')">✓ Approve & push to Prisma</button>
+      <button class="btn btn-ghost">Modify</button>
+      <button class="btn btn-ghost">Dismiss</button>
+    </div>
+  </div>
+
+  <div class="rec-card priority-high">
+    <div class="rec-header">
+      <div class="rec-title">🔴 Reallocate $94K from display to paid search</div>
+      <span class="badge badge-alert">High priority</span>
+    </div>
+    <div class="rec-body">
+      Paid search is underdelivering by $93,600 against plan despite a CTR of 3.8% — well above the 3.2% benchmark. Low competition in JPM finance keywords in May suggests CPCs can be absorbed at scale. Shifting $94K to search is projected to generate 29,375 additional high-intent clicks at the current $3.20 CPC, directly supporting UHNW conversion goals.
+    </div>
+    <div class="rec-impact">
+      <div class="impact-item"><div class="impact-label">Est. clicks gained</div><div class="impact-value" style="color:var(--green)">+29,375</div></div>
+      <div class="impact-item"><div class="impact-label">CPC</div><div class="impact-value">$3.20</div></div>
+      <div class="impact-item"><div class="impact-label">Confidence</div><div class="impact-value">88%</div></div>
+    </div>
+    <div class="rec-actions">
+      <button class="btn btn-primary" onclick="approveRec(this,'realloc-search')">✓ Approve & push to Prisma</button>
+      <button class="btn btn-ghost">Modify</button>
+      <button class="btn btn-ghost">Dismiss</button>
+    </div>
+  </div>
+
+  <div class="rec-card priority-med">
+    <div class="rec-header">
+      <div class="rec-title">🟡 Shift $60K from programmatic to ESPN CTV</div>
+      <span class="badge badge-warn">Medium priority</span>
+    </div>
+    <div class="rec-body">
+      Programmatic prospecting is 6.7% over pace with diminishing return on incremental spend. ESPN Finance CTV placements are showing 82% video completion rate at $0.18 CPCV — delivering strong brand exposure to the UHNW target. The shift would increase completed view volume by an estimated 333,000 impressions for the remaining 6 weeks.
+    </div>
+    <div class="rec-impact">
+      <div class="impact-item"><div class="impact-label">Views gained</div><div class="impact-value" style="color:var(--teal)">+333K</div></div>
+      <div class="impact-item"><div class="impact-label">CPCV</div><div class="impact-value">$0.18</div></div>
+      <div class="impact-item"><div class="impact-label">Confidence</div><div class="impact-value">79%</div></div>
+    </div>
+    <div class="rec-actions">
+      <button class="btn btn-primary" onclick="approveRec(this,'realloc-ctv')">✓ Approve & push to Prisma</button>
+      <button class="btn btn-ghost">Modify</button>
+      <button class="btn btn-ghost">Dismiss</button>
+    </div>
+  </div>
+
+  <div class="rec-card priority-low">
+    <div class="rec-header">
+      <div class="rec-title">🔵 Flag AMOC-2641 deficit to Simon — replan required</div>
+      <span class="badge badge-blue">Notification</span>
+    </div>
+    <div class="rec-body">
+      AMOC funding code 2641 has a projected $142,100 shortfall for Q2. Per protocol, all AMOC anomalies route to Simon as primary stakeholder. The agent will auto-generate a variance report with lineage for finance review. No spend changes until approved.
+    </div>
+    <div class="rec-actions">
+      <button class="btn btn-primary" onclick="approveRec(this,'amoc-flag')">✓ Generate & send to Simon</button>
+      <button class="btn btn-ghost">Preview report</button>
+    </div>
+  </div>
+</div>
+
+<!-- PLANNING VIEW -->
+<div id="view-planning" class="view">
+  <div class="section-header">
+    <div>
+      <div class="section-title">Q2 <em>Media Plan</em> — Revised Forecast</div>
+      <div class="section-sub">Post-reallocation projection · Updated by agent 9:14 AM today</div>
+    </div>
+    <span class="badge badge-ok">Agent updated</span>
+  </div>
+
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:20px">
+    <div class="section-label" style="margin-bottom:8px">Planning intelligence — how we got here</div>
+    <div style="font-size:12px;color:var(--text-secondary);line-height:1.7">
+      Original Q2 plan targeted <strong style="color:var(--text-primary)">ultra-high-net-worth Americas</strong> across 6 channels, $4.2M total. The plan was built from RFPs with 14 publishers and approved through the Mediaocean Prisma workflow. At week 6, the agent detected a CPM inflation signal in premium display (WSJ, Bloomberg) driven by Q2 financial services demand competition. The media plan drives the forecast — this view shows the revised allocation following agent reallocation approval.
+    </div>
+  </div>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Channel</th>
+        <th>Original Plan</th>
+        <th>Agent Adjustment</th>
+        <th>Revised Plan</th>
+        <th>Rationale</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Premium Display</strong></td>
+        <td class="num">$1,060,000</td>
+        <td class="num over">−$126,000</td>
+        <td class="num">$934,000</td>
+        <td style="font-size:11px;color:var(--text-muted)">CPM cap at $40</td>
+      </tr>
+      <tr>
+        <td><strong>Paid Search</strong></td>
+        <td class="num">$650,000</td>
+        <td class="num under">+$94,000</td>
+        <td class="num">$744,000</td>
+        <td style="font-size:11px;color:var(--text-muted)">CTR outperforming</td>
+      </tr>
+      <tr>
+        <td><strong>Programmatic</strong></td>
+        <td class="num">$840,000</td>
+        <td class="num over">−$60,000</td>
+        <td class="num">$780,000</td>
+        <td style="font-size:11px;color:var(--text-muted)">Diminishing returns</td>
+      </tr>
+      <tr>
+        <td><strong>CTV / OLV</strong></td>
+        <td class="num">$380,000</td>
+        <td class="num under">+$60,000</td>
+        <td class="num">$440,000</td>
+        <td style="font-size:11px;color:var(--text-muted)">82% VCR, ESPN fit</td>
+      </tr>
+      <tr>
+        <td><strong>LinkedIn</strong></td>
+        <td class="num">$470,000</td>
+        <td class="num" style="color:var(--text-muted)">No change</td>
+        <td class="num">$470,000</td>
+        <td style="font-size:11px;color:var(--text-muted)">On track</td>
+      </tr>
+      <tr>
+        <td><strong>SEO / Content</strong></td>
+        <td class="num">$200,000</td>
+        <td class="num" style="color:var(--text-muted)">No change</td>
+        <td class="num">$200,000</td>
+        <td style="font-size:11px;color:var(--text-muted)">On track</td>
+      </tr>
+      <tr style="border-top:1px solid var(--border-bright)">
+        <td><strong>TOTAL</strong></td>
+        <td class="num"><strong>$3,600,000</strong></td>
+        <td class="num" style="color:var(--text-muted)"><strong>$0 net</strong></td>
+        <td class="num"><strong>$3,568,000</strong></td>
+        <td style="font-size:11px;color:var(--green)">−$32K under plan</td>
+      </tr>
+    </tbody>
+  </table>
+  <div style="margin-top:12px;display:flex;gap:10px">
+    <button class="btn btn-primary">Export revised plan (Prisma)</button>
+    <button class="btn btn-ghost">Send to Simon</button>
+    <button class="btn btn-ghost">Generate QBR slide</button>
+  </div>
+</div>
+
+</div><!-- end center-inner -->
+</main>
+
+<!-- ── RIGHT PANEL — AGENT ── -->
+<aside class="right-panel">
+  <div class="agent-header">
+    <div class="agent-avatar">🤖</div>
+    <div>
+      <div class="agent-name">Media Intelligence Agent</div>
+      <div class="agent-role">Powered by Mediaocean Prisma · Anthropic Claude</div>
+    </div>
+  </div>
+
+  <div class="agent-messages" id="agentMessages">
+
+    <div class="msg msg-agent fade-in">
+      <div class="msg-icon">🤖</div>
+      <div class="msg-bubble">
+        Good morning. I've completed my week 6 sweep of the UHNW Americas Q2 campaign. I've flagged <span class="insight-chip chip-red">3 anomalies</span> that require your attention before they compound.
+        <br><br>The most urgent: premium display is <span class="insight-chip chip-red">$182K overpace</span> due to CPM inflation at WSJ and Bloomberg. Paid search is underdelivering by <span class="insight-chip chip-teal">$94K</span> but showing strong intent signals — CTR is <span class="insight-chip chip-green">3.8%</span> vs. the 3.2% benchmark.
+        <br><br>I have a reallocation plan ready. Nothing executes until you approve.
+        <div class="action-chips">
+          <div class="action-chip" onclick="sendAgentMsg('Show me the reallocation plan')">Show reallocation plan</div>
+          <div class="action-chip" onclick="sendAgentMsg('Why is display CPM elevated?')">Why is CPM up?</div>
+          <div class="action-chip" onclick="sendAgentMsg('What is the AMOC shortfall?')">AMOC shortfall</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="agent-input-area">
+    <div class="agent-input-wrap">
+      <textarea class="agent-input" id="agentInput" rows="1" placeholder="Ask the agent anything about your campaign…" onkeydown="handleKey(event)"></textarea>
+      <button class="send-btn" onclick="sendAgentMsg()">↑</button>
+    </div>
+  </div>
+
+  <div class="powered-bar">
+    <span>Media Financial Loopback — Prototype</span>
+    <div class="vendor-chips">
+      <div class="vendor-chip">Prisma</div>
+      <div class="vendor-chip">Innovid</div>
+      <div class="vendor-chip">Protected</div>
+    </div>
+  </div>
+</aside>
+
+</div><!-- end main -->
+</div><!-- end app -->
+
+<script>
+// ── VIEW ROUTING ──
+const views = ['overview','budget','realloc','planning'];
+function setView(name) {
+  views.forEach(v => {
+    const el = document.getElementById('view-' + v);
+    if(el) el.classList.remove('active');
+  });
+  const target = document.getElementById('view-' + name);
+  if(target) { target.classList.add('active'); target.classList.add('fade-in'); }
+  document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
+  const map = {overview:0,budget:1,realloc:2,planning:3};
+  const pills = document.querySelectorAll('.nav-pill');
+  if(map[name] !== undefined && pills[map[name]]) pills[map[name]].classList.add('active');
+}
+
+document.querySelectorAll('.nav-pill').forEach((pill,i) => {
+  const viewNames = ['overview','budget','realloc','planning'];
+  pill.addEventListener('click', () => setView(viewNames[i]));
+});
+
+// ── LIFECYCLE CLICKS ──
+function setLifecycle(idx) {
+  const viewMap = {0:'planning',1:'planning',2:'planning',3:'overview',4:'overview',5:'budget',6:'realloc',7:'budget',8:'planning'};
+  if(viewMap[idx]) setView(viewMap[idx]);
+  document.querySelectorAll('.lifecycle-step').forEach((s,i) => {
+    s.classList.toggle('active', i === idx);
+  });
+}
+
+// ── TABS ──
+function switchTab(el, showId, viewId) {
+  const parent = document.getElementById('view-' + viewId);
+  parent.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  ['tab-budget','tab-amoc','tab-invoice'].forEach(id => {
+    const el2 = document.getElementById(id);
+    if(el2) el2.style.display = id === showId ? 'block' : 'none';
+  });
+}
+
+// ── APPROVE RECS ──
+function approveRec(btn, id) {
+  btn.textContent = '✓ Pushed to Prisma';
+  btn.style.background = 'rgba(74,222,128,0.15)';
+  btn.style.color = '#4ade80';
+  btn.style.borderColor = 'rgba(74,222,128,0.3)';
+  btn.disabled = true;
+  const card = btn.closest('.rec-card');
+  card.style.opacity = '0.65';
+  const msgs = {
+    'cap-display': 'CPM cap of $40.00 applied to Premium Display in Prisma. WSJ and Bloomberg placements will now pass bids. Estimated spend savings: $126K by end of Q2. I\'ll update the media plan and notify the trafficking team.',
+    'realloc-search': 'Budget transfer of $94K approved and queued in Prisma. Paid Search campaign caps updated. The system will begin absorbing additional spend in the next delivery cycle. Est. additional clicks: 29,375.',
+    'realloc-ctv': '$60K transferred from Programmatic to CTV/OLV. ESPN Finance placements prioritized. Delivery will scale over the next 48 hours. I\'ll monitor VCR and flag if anything drops below 75%.',
+    'amoc-flag': 'AMOC-2641 deficit report generated with full spend lineage. Sending to Simon now. I\'ve flagged this for the next finance reconciliation cycle and added it to the QBR deck.'
+  };
+  addAgentMsg(msgs[id] || 'Action approved and pushed to Prisma.');
+}
+
+// ── AGENT CHAT ──
+const agentResponses = {
+  'show me the reallocation plan': 'I\'ve identified a $186K reallocation across 2 moves:\n\n<b>Move 1:</b> Cap Display CPM at $40 → frees $126K → shift to Paid Search (CTR outperforming).\n\n<b>Move 2:</b> Reduce Programmatic by $60K → shift to ESPN CTV (VCR 82%, ideal for UHNW brand reach).\n\nNet budget impact: $0. Projected outcome: recover $143K of overrun, gain 29K intent clicks, 333K completed CTV views. Want me to generate the Prisma approval workflow?',
+  'why is display cpm elevated': 'Two factors are driving it:\n\n1. <b>Q2 financial services competition</b> — JPMorgan Chase, Goldman Sachs, and Citi are all competing for the same UHNW publisher inventory in May. Bloomberg CPM is up 28% MoM industry-wide per our Prisma data.\n\n2. <b>No hard CPM cap in the current trafficking setup</b> — the open auction is clearing above plan. I\'m recommending a $40.00 hard cap, which our data shows preserves ~87% of impression volume at a sustainable rate.',
+  'what is the amoc shortfall': 'AMOC code 2641 (UHNW Display — Tier 1) is showing a $142,100 projected deficit for Q2. The funding was allocated at $820K but current delivery will hit ~$962K. Per protocol, AMOC anomalies route to Simon for approval. I\'ve drafted a variance report with full lineage — planned spend, actuals by week, and the CPM inflation explanation. Shall I send it?',
+  'default': 'I\'m monitoring the full Q2 campaign lifecycle across 6 channels and $3.6M in planned spend. Key live signals: Display CPM +21.6% above benchmark, Paid Search underdelivering but outperforming on CTR, AMOC-2641 showing $142K shortfall. All recommendations require your explicit approval before any execution in Prisma. What would you like to dig into?'
+};
+
+function addAgentMsg(text) {
+  const msgs = document.getElementById('agentMessages');
+  const typing = document.createElement('div');
+  typing.className = 'msg msg-agent';
+  typing.innerHTML = '<div class="msg-icon">🤖</div><div class="msg-bubble"><div class="msg-typing"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>';
+  msgs.appendChild(typing);
+  msgs.scrollTop = msgs.scrollHeight;
+  setTimeout(() => {
+    typing.querySelector('.msg-bubble').innerHTML = text;
+    msgs.scrollTop = msgs.scrollHeight;
+  }, 900);
+}
+
+function addUserMsg(text) {
+  const msgs = document.getElementById('agentMessages');
+  const el = document.createElement('div');
+  el.className = 'msg msg-user';
+  el.innerHTML = `<div class="msg-icon">👤</div><div class="msg-bubble">${text}</div>`;
+  msgs.appendChild(el);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function sendAgentMsg(override) {
+  const input = document.getElementById('agentInput');
+  const text = override || input.value.trim();
+  if(!text) return;
+  addUserMsg(text);
+  if(!override) input.value = '';
+  const key = text.toLowerCase();
+  let response = agentResponses['default'];
+  for(const [k, v] of Object.entries(agentResponses)) {
+    if(key.includes(k.split(' ')[0]) && k !== 'default') { response = v; break; }
+  }
+  addAgentMsg(response);
+}
+
+function handleKey(e) {
+  if(e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendAgentMsg(); }
+}
+</script>
+</body>
+</html>
